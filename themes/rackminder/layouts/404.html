@@ -1,6 +1,90 @@
 {{ define "main" }}
 
-<section style="padding: 120px 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;">
+{{/*
+  Beacon-tag QR fallback (/t/<CODE>[/<MAC>]).
+
+  GitHub Pages has no rewrites, so every /t/... tag-QR URL is served THIS page with HTTP 404.
+  When the RackMinder app IS installed, iOS opens it straight from the camera through the
+  universal link (AASA at /.well-known/apple-app-site-association, component "/t/*") and this
+  page never loads — that is the "open the app" path. This page is only the not-installed
+  fallback: iOS/iPadOS → App Store, Android → coming-soon message, everything else → /setup/.
+
+  There is no deferred deep link: after installing, the user scans the tag again to land on
+  the beacon.
+
+  Safety: redirect targets come ONLY from hugo.toml params (via data attributes, which also
+  sidesteps html/template JS-context escaping). location.pathname is only regex-tested and is
+  never written to the DOM or into a URL — no open redirect, no XSS sink. Non-/t/ 404s exit
+  early and render unchanged.
+*/}}
+
+<style>
+  .rm-tag-opening,
+  .rm-tag-android-msg { display: none; }
+  html.rm-tag-redirect .rm-404-copy,
+  html.rm-tag-android .rm-404-copy { display: none !important; } /* beats the section's inline display:flex */
+  html.rm-tag-redirect .rm-tag-opening { display: flex; }
+  html.rm-tag-android .rm-tag-android-msg { display: flex; }
+</style>
+
+<script
+  data-app-store="{{ .Site.Params.appStoreURL }}"
+  data-play-store="{{ .Site.Params.playStoreURL }}"
+  data-desktop="{{ "setup/" | relURL }}">
+  (function () {
+    var cfg = document.currentScript && document.currentScript.dataset;
+    if (!cfg) { return; }
+    if (!/^\/t\/[0-9A-Za-z-]{7,}/.test(location.pathname)) { return; }
+
+    var root = document.documentElement;
+    var ua = navigator.userAgent || "";
+    var isIOS = /iPhone|iPad|iPod/.test(ua) ||
+      (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); // iPadOS reports a desktop UA
+    var isAndroid = /Android/i.test(ua);
+
+    if (isIOS && cfg.appStore) {
+      root.classList.add("rm-tag-redirect");
+      location.replace(cfg.appStore);
+    } else if (isAndroid) {
+      if (cfg.playStore) {
+        root.classList.add("rm-tag-redirect");
+        location.replace(cfg.playStore);
+      } else {
+        root.classList.add("rm-tag-android");
+      }
+    } else if (cfg.desktop) {
+      root.classList.add("rm-tag-redirect");
+      location.replace(cfg.desktop);
+    }
+  })();
+</script>
+
+<section class="rm-tag-opening" style="padding: 120px 0; min-height: 100vh; align-items: center; justify-content: center;">
+  <div class="container" style="text-align: center;">
+    <h2 style="margin-bottom: 1rem;">Opening RackMinder…</h2>
+    <p class="text-muted" style="margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+      If nothing happens, <a href="{{ .Site.Params.appStoreURL }}">Get RackMinder on the App Store</a>.
+    </p>
+  </div>
+</section>
+
+<section class="rm-tag-android-msg" style="padding: 120px 0; min-height: 100vh; align-items: center; justify-content: center;">
+  <div class="container" style="text-align: center;">
+    <h2 style="margin-bottom: 1rem;">RackMinder for Android is coming soon</h2>
+    <p class="text-muted" style="margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+      RackMinder is available for iPhone today. We're working on an Android version.
+    </p>
+    <a href="{{ .Site.BaseURL }}" class="btn btn-primary btn-lg">← Back to Home</a>
+  </div>
+</section>
+
+<noscript>
+  <p class="text-muted" style="text-align: center; padding-top: 2rem;">
+    Looking for the RackMinder app? <a href="{{ .Site.Params.appStoreURL }}">Get it on the App Store</a>.
+  </p>
+</noscript>
+
+<section class="rm-404-copy" style="padding: 120px 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;">
   <div class="container" style="text-align: center;">
     <h1 style="font-size: 120px; margin-bottom: 1rem; color: #E97451;">404</h1>
     <h2 style="margin-bottom: 1rem;">Page Not Found</h2>
