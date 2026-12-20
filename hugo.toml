@@ -34,6 +34,10 @@ title = "RackMinder"
   supportEmail = "support@rackminder.com"
   privacyEmail = "privacy@rackminder.com"
 
+  # Store links for the /t/ tag-QR fallback on 404.html; playStoreURL empty = no Android app yet
+  appStoreURL = "https://apps.apple.com/app/id6779006253"
+  playStoreURL = ""
+
   # Social Media Links
   [[params.social]]
     name = "X"

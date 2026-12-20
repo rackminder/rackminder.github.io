@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "5747MG2FNL.com.rackminder.ios"
+        ],
+        "components": [
+          {
+            "/": "/t/*"
+          }
+        ]
+      }
+    ]
+  }
+}
